@@ -16,5 +16,5 @@ Gyakorló alkalmazás UI és API automata tesztekhez.
 - `POST /api/products`, `PUT|PATCH|DELETE /api/products/:id` (admin)
 - `GET /api/slow?ms=3000`, `GET /api/flaky` (minden 3. hívás sikeres), `GET /api/status/418`
 
-Az adatok memóriában vannak: újraindításkor alaphelyzetbe állnak. A `reset` és a `flaky` számláló közös, ezért az ezeket használó tesztek ne fussanak párhuzamosan.
+Az adatok memóriában vannak: újraindításkor alaphelyzetbe állnak. A `reset` és a `flaky` számláló közös.
 
