@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>TestLab Shop</title>
+    <style>
+        :root {
+            --ink: #172033;
+            --mute: #64708a;
+            --line: #e3e7f0;
+            --brand: #4f46e5
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        body {
+            margin: 0;
+            font: 15px/1.5 Inter, "Segoe UI", system-ui, sans-serif;
+            background: #f6f7fb;
+            color: var(--ink)
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .75rem;
+            align-items: center;
+            justify-content: space-between;
+            padding: .75rem max(1rem, calc(50% - 30rem));
+            background: #fff;
+            border-bottom: 1px solid var(--line)
+        }
+
+        header form,
+        .account {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            align-items: center
+        }
+
+        header input {
+            width: 10rem
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.3rem;
+            letter-spacing: -.02em
+        }
+
+        h2 {
+            margin: 0 0 1rem;
+            font-size: 1.1rem
+        }
+
+        main {
+            max-width: 60rem;
+            margin: auto;
+            padding: 1rem
+        }
+
+        section {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem
+        }
+
+        input,
+        select,
+        button {
+            font: inherit;
+            border-radius: 8px;
+            padding: .5rem .8rem;
+            margin: .15rem
+        }
+
+        input,
+        select {
+            border: 1px solid #cbd2e1;
+            background: #fff;
+            color: inherit
+        }
+
+        button {
+            border: 1px solid var(--brand);
+            background: var(--brand);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        button:hover {
+            filter: brightness(1.1)
+        }
+
+        button:disabled {
+            background: #eef0f6;
+            border-color: #eef0f6;
+            color: #8a93a8;
+            cursor: not-allowed
+        }
+
+        #logout,
+        #clear,
+        #prev,
+        #next,
+        #al,
+        #cf,
+        #pr,
+        #md {
+            background: #fff;
+            color: var(--brand);
+            border-color: #c7c9f5
+        }
+
+        #prev:disabled,
+        #next:disabled {
+            color: #a5abbd;
+            border-color: var(--line)
+        }
+
+        :focus-visible {
+            outline: 3px solid #a5b4fc;
+            outline-offset: 1px
+        }
+
+        .wrap {
+            overflow-x: auto;
+            margin: .75rem 0
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        td,
+        th {
+            text-align: left;
+            padding: .6rem;
+            border-bottom: 1px solid var(--line)
+        }
+
+        th {
+            color: var(--mute);
+            font-size: .85rem
+        }
+
+        td:last-child {
+            text-align: right
+        }
+
+        tbody tr:hover {
+            background: #f8f8ff
+        }
+
+        #who {
+            color: var(--mute);
+            margin: 0
+        }
+
+        #toast {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            margin: 0;
+            background: var(--ink);
+            color: #fff;
+            padding: .7rem 1rem;
+            border-radius: 10px;
+            z-index: 3
+        }
+
+        #toast:empty {
+            display: none
+        }
+
+        #drop {
+            border: 2px dashed #c7c9f5;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--mute)
+        }
+
+        #drag {
+            display: inline-block;
+            background: #fef3c7;
+            border-radius: 8px;
+            padding: .5rem .9rem;
+            cursor: grab
+        }
+
+        iframe {
+            width: 100%;
+            height: 4rem;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            margin-top: 1rem
+        }
+
+        dialog {
+            border: 0;
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: 0 20px 60px #17203340
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>TestLab Shop</h1>
+        <div class="account">
+            <form id="login"><input name="username" aria-label="Username" placeholder="Username" required><input
+                    name="password" type="password" aria-label="Password" placeholder="Password" required><button>Log
+                    in</button></form>
+            <p id="who" data-testid="who">Not logged in</p><button id="logout" hidden>Log out</button>
+        </div>
+    </header>
+    <p id="toast" role="status" data-testid="toast"></p>
+    <main>
+        <section>
+            <h2>Products</h2><input id="search" aria-label="Search" placeholder="Search"><select id="category"
+                aria-label="Category">
+                <option value="">All categories</option>
+                <option>hardware</option>
+                <option>accessory</option>
+            </select><select id="sort" aria-label="Sort">
+                <option value="">Default order</option>
+                <option>name</option>
+                <option>price</option>
+            </select>
+            <div class="wrap">
+                <table data-testid="products">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Price (HUF)</th>
+                            <th>Stock</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+            </div>
+            <button id="prev">Previous</button> <span id="page"></span> <button id="next">Next</button>
+            <p>Cart: <b data-testid="cart-count" id="count">0</b> items, total <b data-testid="cart-total"
+                    id="total">0</b> HUF <button id="clear">Empty cart</button></p>
+            <form id="add" hidden>
+                <h3>Add product (admin)</h3><input name="name" aria-label="Product name" placeholder="Name"><input
+                    name="price" type="number" aria-label="Price" placeholder="Price"><button>Add product</button>
+            </form>
+        </section>
+        <section>
+            <h2>Registration form (validation)</h2>
+            <form id="reg" novalidate><input name="email" type="email" aria-label="Email" placeholder="Email"><input
+                    name="pw" type="password" aria-label="New password" placeholder="Password"><input name="pw2"
+                    type="password" aria-label="Confirm password" placeholder="Confirm password"><label><input
+                        type="checkbox" name="terms">Accept terms</label><button>Register</button></form>
+            <p id="regmsg" data-testid="register-message"></p>
+        </section>
+        <section>
+            <h2>Playground</h2>
+            <button id="load">Load data</button> <span id="loaded" data-testid="loaded"></span><br>
+            <button id="al">Alert</button><button id="cf">Confirm</button><button id="pr">Prompt</button><button
+                id="md">Open modal</button> <span id="result" data-testid="dialog-result"></span>
+            <dialog id="modal">
+                <p>This is a modal.</p><button onclick="modal.close()">Close</button>
+            </dialog><br>
+            <button class="dyn">Button with dynamic ID</button> <a href="/newtab" target="_blank">Open new tab</a><br>
+            <label>Upload a file <input type="file" id="file"></label> <span id="fname" data-testid="file-name"></span>
+            <p><span id="drag" draggable="true">Drag me</span></p>
+            <div id="drop" data-testid="drop-zone">Drop here</div>
+            <iframe src="/frame" title="Practice frame"></iframe>
+            <div id="host"></div>
+        </section>
+    </main>
+    <script>
+        const $ = s => document.querySelector(s); let token = '', page = 1, cart = [], timer, seq = 0;
+        function toast(t) { $('#toast').textContent = t; clearTimeout(timer); timer = setTimeout(() => $('#toast').textContent = '', 3000) }
+        async function api(path, method = 'GET', body) { const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body && JSON.stringify(body) }); const d = r.status === 204 ? {} : await r.json(); if (!r.ok) throw Error(d.details ? d.details.join(', ') : d.error); return d }
+        function cartView() { $('#count').textContent = cart.length; $('#total').textContent = cart.reduce((a, p) => a + p.price, 0) }
+        async function load() {
+            const n = ++seq; const d = await api('/products?' + new URLSearchParams({ search: $('#search').value, category: $('#category').value, sort: $('#sort').value, page })); if (n !== seq) return;
+            const pages = Math.max(Math.ceil(d.total / d.limit), 1); if (page > pages) { page = pages; return load() }
+            $('#rows').replaceChildren(...d.items.map(p => {
+                const tr = document.createElement('tr'); tr.dataset.testid = 'product-' + p.id; for (const v of [p.name, p.price, p.stock]) tr.insertCell().textContent = v; const c = tr.insertCell();
+                const b = document.createElement('button'); b.textContent = 'Add to cart'; b.disabled = !p.stock || cart.filter(x => x.id === p.id).length >= p.stock; b.onclick = () => { cart.push(p); cartView(); toast(p.name + ' added'); load() }; c.append(b);
+                if (!$('#add').hidden) { const x = document.createElement('button'); x.textContent = 'Delete'; x.onclick = async () => { if (confirm('Delete ' + p.name + '?')) try { await api('/products/' + p.id, 'DELETE'); load() } catch (e) { toast(e.message) } }; c.append(x) } return tr
+            }));
+            $('#page').textContent = 'Page ' + page + ' of ' + pages; $('#prev').disabled = page < 2; $('#next').disabled = page >= pages
+        }
+        function auth(name, role) { $('#who').textContent = name ? 'Logged in as ' + name + ' (' + role + ')' : 'Not logged in'; $('#login').hidden = !!name; $('#logout').hidden = !name; $('#add').hidden = role !== 'admin'; load() }
+        $('#login').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); try { const d = await api('/login', 'POST', f); token = d.token; e.target.reset(); auth(f.username, d.role) } catch (x) { toast(x.message) } };
+        $('#logout').onclick = () => { token = ''; auth() };
+        $('#add').onsubmit = async e => { e.preventDefault(); const f = e.target.elements; try { await api('/products', 'POST', { name: f.namedItem('name').value, price: +f.price.value }); e.target.reset(); toast('Product added'); load() } catch (x) { toast(x.message) } };
+        for (const id of ['search', 'category', 'sort']) $('#' + id).oninput = () => { page = 1; load() };
+        $('#prev').onclick = () => { page--; load() }; $('#next').onclick = () => { page++; load() }; $('#clear').onclick = () => { cart = []; cartView(); load() };
+        $('#reg').onsubmit = e => { e.preventDefault(); const f = e.target.elements, err = []; if (!/^\S+@\S+\.\S+$/.test(f.email.value)) err.push('Invalid email'); if (!/^(?=.*[A-Z])(?=.*\d).{8,}$/.test(f.pw.value)) err.push('Password needs 8+ characters, a capital and a number'); if (f.pw.value !== f.pw2.value) err.push('Passwords do not match'); if (!f.terms.checked) err.push('Accept the terms'); $('#regmsg').textContent = err.join('. ') || 'Registration successful' };
+        $('#load').onclick = () => { $('#loaded').textContent = 'Loading...'; setTimeout(() => $('#loaded').textContent = 'Data loaded', 1000 + Math.random() * 3000) };
+        const out = t => $('#result').textContent = t;
+        $('#al').onclick = () => { alert('Hello'); out('Alert closed') }; $('#cf').onclick = () => out(confirm('Sure?') ? 'Accepted' : 'Dismissed'); $('#pr').onclick = () => out('Name: ' + prompt('Your name?')); $('#md').onclick = () => $('#modal').showModal();
+        $('.dyn').id = 'btn-' + Math.random().toString(36).slice(2);
+        $('#file').onchange = e => $('#fname').textContent = e.target.files[0]?.name || '';
+        $('#drag').ondragstart = e => e.dataTransfer.setData('text', 'x'); $('#drop').ondragover = e => e.preventDefault(); $('#drop').ondrop = e => { e.preventDefault(); $('#drop').textContent = 'Dropped!' };
+        $('#host').attachShadow({ mode: 'open' }).innerHTML = '<button onclick="this.textContent=\'Clicked\'">Shadow DOM button</button>';
+        load();
+    </script>
+</body>
+
+</html>
